@@ -39,16 +39,16 @@ export function PostulacionesProvider({ children, usuario }) {
 
   const retirar = async (id, signal) => {
     if (!estudianteId) throw new Error('Necesitas una sesión de estudiante.')
-    // Retira la postulación en la simulación local y actualiza el estado de la lista
+    // Retira la postulación en el API y actualiza el estado de la lista
     const actualizada = await postulacionesService.retirarPostulacion(id, estudianteId, signal)
     setPostulaciones((anteriores) => anteriores.map((item) => item.id === id ? actualizada : item))
-    notificar('Postulación retirada en la simulación local.', 'info')
+    notificar('Postulación retirada.', 'info')
     return actualizada
   }
 
   const postular = async (datos, signal) => {
     if (!estudianteId) throw new Error('Necesitas una sesión de estudiante.')
-    // Crea la postulación en la simulación local y actualiza el estado de la lista
+    // Crea la postulación en el API y actualiza el estado de la lista
     const nueva = await postulacionesService.crearPostulacion(datos, estudianteId, signal)
     setPostulaciones((anteriores) => [nueva, ...anteriores])
     return nueva

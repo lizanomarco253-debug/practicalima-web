@@ -30,7 +30,7 @@ function ContenidoRetiro({ postulacion, onConfirmar, onCerrar }) {
     <DialogoPostulacion titulo="¿Retirar tu postulación?" idTitulo="hu5-retirar-titulo" ocupado={procesando} onCerrar={onCerrar}>
       <div className="hu5-modal-body">
         <p>Vas a retirar tu postulación para <strong>{postulacion.puesto}</strong> en <strong>{postulacion.empresa}</strong>.</p>
-        <p className="hu5-nota-simulacion">El cambio se guarda solo en este navegador. No se avisa a la empresa ni se envían correos.</p>
+        <p className="hu5-nota-simulacion">La empresa verá tu postulación como retirada. Esta acción no se puede deshacer.</p>
         <p>Solo puedes retirarte mientras la convocatoria siga vigente. No podrás volver a postular a este puesto.</p>
         {error && <p className="alert alert-danger" role="alert">{error}</p>}
         {procesando && <p role="status">Guardando el retiro local…</p>}

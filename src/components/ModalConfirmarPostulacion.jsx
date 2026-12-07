@@ -57,7 +57,7 @@ function ContenidoConfirmacion({ convocatoria, onCerrar }) {
       onCerrar()
       navigate(`/postulaciones/confirmacion?id=${encodeURIComponent(nueva.id)}`)
     } catch (fallo) {
-      if (!controlador.signal.aborted) setErrorEnvio(fallo.message || 'No se pudo completar la simulación. Reintenta.')
+      if (!controlador.signal.aborted) setErrorEnvio(fallo.message || 'No se pudo registrar la postulación. Reintenta.')
     } finally {
       solicitud.current = null
       if (!controlador.signal.aborted) setEnviando(false)
@@ -118,7 +118,7 @@ function ContenidoConfirmacion({ convocatoria, onCerrar }) {
             {enviando ? 'Registrando…' : 'Enviar postulación'}
           </button>
         </div>
-        {enviando && <p className="hu5-modal-body" role="status">Registrando tu postulación localmente…</p>}
+        {enviando && <p className="hu5-modal-body" role="status">Registrando tu postulación…</p>}
       </form>
     </DialogoPostulacion>
   )

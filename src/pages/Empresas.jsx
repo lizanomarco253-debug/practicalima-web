@@ -4,10 +4,8 @@ import { apiFetch } from '../api'
 import { estaVigente } from '../utils/catalogoUtils'
 import TarjetaEmpresa from '../components/TarjetaEmpresa'
 import '../styles/Empresas.css'
-import { useEmpresa } from '../context/empresaContexto'
 
 export default function Empresas() {
-  const { empresa: perfilEmpresa } = useEmpresa()
   const [empresas, setEmpresas] = useState([])
   const [convocatorias, setConvocatorias] = useState([])
 
@@ -16,7 +14,7 @@ export default function Empresas() {
     apiFetch('/api/convocatorias').then((d) => Array.isArray(d) && setConvocatorias(d)).catch(() => {})
   }, [])
 
-  const empresasPublicas = empresas.map(empresa => empresa.id === 'e01' ? { ...empresa, ...perfilEmpresa } : empresa)
+  const empresasPublicas = empresas
   const vigentes = convocatorias.filter(estaVigente)
 
   return (
@@ -70,7 +68,7 @@ export default function Empresas() {
           <h2 id="empresas-panel-titulo">¿Representas a una empresa?</h2>
           <p>Conoce el panel para gestionar el perfil institucional y las convocatorias.</p>
         </div>
-        <Link to="/empresa/perfil">Panel de empresa (demostración) <span aria-hidden="true">→</span></Link>
+        <Link to="/empresa/perfil">Panel de empresa <span aria-hidden="true">→</span></Link>
       </aside>
     </section>
   )

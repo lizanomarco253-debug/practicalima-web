@@ -2,64 +2,97 @@ import { apiFetch, guardarToken, obtenerToken, limpiarToken } from '../api'
 
 const MAXIMO_INTENTOS = 5
 const DURACION_BLOQUEO = 30_000
-const CLAVE_SESION = 'practicalima.sesion-demo'
-const CUENTAS_DEMO = []
+const CLAVE_USUARIO = 'practicalima.usuario'
+const EVENTO_SESION = 'practicalima:sesion'
 let intentosFallidos = 0
 let bloqueoHasta = 0
 
-// Solo restaura la interfaz de demostración. Cualquier persona puede modificar
-// este indicador: no acredita identidad ni permisos. La futura API debe validar
-// la sesión y autorizar cada operación en el servidor.
+// El token lo emite el API (POST /api/auth/login) y se valida en cada petición.
+// Aquí solo se guarda una copia del usuario para pintar la interfaz al recargar.
+function almacenDelToken() {
+  try {
+    if (window.sessionStorage.getItem('practicalima_token')) return window.sessionStorage
+  } catch {
+    // Sin acceso a sessionStorage.
+  }
+  return window.localStorage
+}
+
 export function obtenerSesionGuardada() {
+  if (!obtenerToken()) return null
+  try {
+    const texto = almacenDelToken().getItem(CLAVE_USUARIO)
+    return texto ? JSON.parse(texto) : null
+  } catch {
+    return null
+  }
+}
+
+function guardarUsuario(usuario) {
+  try {
+    almacenDelToken().setItem(CLAVE_USUARIO, JSON.stringify(usuario))
+  } catch {
+    // Si falla, la sesión sigue en memoria.
+  }
+  window.dispatchEvent(new Event(EVENTO_SESION))
+}
+
+function borrarUsuario() {
   for (const tipo of ['sessionStorage', 'localStorage']) {
     try {
-      const marcador = window[tipo].getItem(CLAVE_SESION)
-      const cuenta = CUENTAS_DEMO.find(cuenta => marcador === JSON.stringify({ version: 1, cuenta: cuenta.id }))
-      if (cuenta) return cuenta.usuario
+      window[tipo].removeItem(CLAVE_USUARIO)
     } catch {
-      // Un almacenamiento inaccesible no impide consultar el otro.
+      // Sin acceso al almacenamiento.
     }
   }
-  return null
 }
 
 export function cerrarSesionGuardada() {
-  let fallo = false
-  for (const tipo of ['sessionStorage', 'localStorage']) {
-    try {
-      window[tipo].removeItem(CLAVE_SESION)
-    } catch {
-      fallo = true
-    }
-  }
-  if (fallo) throw new Error('No se pudo eliminar la sesión de demostración.')
+  if (obtenerToken()) apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
+  limpiarToken()
+  borrarUsuario()
 }
 
-export function guardarSesion(cuentaId, recordar) {
-  const cuenta = CUENTAS_DEMO.find(cuenta => cuenta.id === cuentaId)
-  if (!cuenta) throw new Error('Cuenta de demostración desconocida.')
-  // Elimina cualquier preferencia anterior, sin almacenar credenciales,
-  // tokens, roles ni datos personales del perfil.
-  cerrarSesionGuardada()
-  const almacenamiento = recordar ? window.localStorage : window.sessionStorage
-  almacenamiento.setItem(CLAVE_SESION, JSON.stringify({ version: 1, cuenta: cuenta.id }))
-  return cuenta.usuario
+export function guardarSesion({ token, usuario }, recordar) {
+  borrarUsuario()
+  guardarToken(token, recordar)
+  guardarUsuario(usuario)
+  return usuario
+}
+
+// Consulta al API los datos actuales del usuario de la sesión.
+export async function refrescarSesion() {
+  if (!obtenerToken()) return null
+  try {
+    const { usuario } = await apiFetch('/api/auth/me')
+    if (!usuario) return obtenerSesionGuardada()
+    guardarUsuario(usuario)
+    return usuario
+  } catch (error) {
+    if (error.status === 401) {
+      limpiarToken()
+      borrarUsuario()
+      return null
+    }
+    return obtenerSesionGuardada()
+  }
 }
 
 export function suscribirCambiosSesion(onCambio) {
   function sincronizar(evento) {
-    if (evento.key === CLAVE_SESION || evento.key === null) {
+    if (!evento.key || evento.key === CLAVE_USUARIO || evento.key === 'practicalima_token') {
       onCambio(obtenerSesionGuardada())
     }
   }
+  function local() {
+    onCambio(obtenerSesionGuardada())
+  }
   window.addEventListener('storage', sincronizar)
-  return () => window.removeEventListener('storage', sincronizar)
-}
-
-export function verificarClaveActual(correo, clave) {
-  const cuenta = CUENTAS_DEMO.find(cuenta => cuenta.usuario.correo === correo.trim().toLowerCase())
-  // Claves públicas de prueba, sin cuentas reales. Sustituir por la API.
-  return Boolean(cuenta && clave === (cuenta.usuario.rol === 'empresa' ? 'empresa123' : 'ulima123'))
+  window.addEventListener(EVENTO_SESION, local)
+  return () => {
+    window.removeEventListener('storage', sincronizar)
+    window.removeEventListener(EVENTO_SESION, local)
+  }
 }
 
 export function obtenerEstadoAcceso() {
@@ -75,28 +108,17 @@ export async function iniciarSesion({ correo, clave }, signal) {
   const estado = obtenerEstadoAcceso()
   if (estado.bloqueoHasta) return { acceso: false, ...estado }
 
-  await new Promise((resolve, reject) => {
-    signal?.throwIfAborted()
-    const cancelar = () => {
-      clearTimeout(temporizador)
-      reject(signal.reason)
-    }
-    const temporizador = setTimeout(() => {
-      signal?.removeEventListener('abort', cancelar)
-      resolve()
-    }, 900)
-    signal?.addEventListener('abort', cancelar, { once: true })
-  })
-  signal?.throwIfAborted()
-
-  const estadoActual = obtenerEstadoAcceso()
-  if (estadoActual.bloqueoHasta) return { acceso: false, ...estadoActual }
-
-  if (verificarClaveActual(correo, clave)) {
+  try {
+    const { token, usuario } = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: { correo: correo.trim().toLowerCase(), clave },
+      signal,
+    })
     intentosFallidos = 0
     bloqueoHasta = 0
-    const cuenta = CUENTAS_DEMO.find(cuenta => cuenta.usuario.correo === correo.trim().toLowerCase())
-    return { acceso: true, cuentaId: cuenta.id, usuario: cuenta.usuario, ...obtenerEstadoAcceso() }
+    return { acceso: true, token, usuario, ...obtenerEstadoAcceso() }
+  } catch (error) {
+    if (error.status !== 401) throw error
   }
 
   intentosFallidos += 1

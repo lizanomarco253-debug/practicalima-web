@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 export default function EstadoVacio({
   titulo = 'Aún no postulas a ninguna convocatoria',
-  descripcion = 'Explora las convocatorias de tu carrera. Aquí verás el estado de las postulaciones que registres en esta demostración.',
+  descripcion = 'Explora las convocatorias de tu carrera. Aquí verás el estado de las postulaciones que registres.',
   botonTexto = 'Ver convocatorias de mi carrera',
   botonUrl = '/convocatorias',
   onAccion,

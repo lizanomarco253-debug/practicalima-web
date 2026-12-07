@@ -21,8 +21,6 @@ const FILTROS_VACIOS = {
   soloVigentes: true,
 }
 
-const publicadas = []
-
 const filtrar = (lista, filtros, empresas = []) => {
   const texto = normalizar(filtros.texto.trim())
 
@@ -59,8 +57,17 @@ function Catalogo({ usuario }) {
   const [orden, setOrden] = useState('cierre')
   const [pagina, setPagina] = useState(1)
 
+  const [publicadas, setPublicadas] = useState([])
+  const [errorCarga, setErrorCarga] = useState('')
+
+  // Catálogo público: GET /api/convocatorias (solo convocatorias publicadas)
   useEffect(() => {
-    setTimeout(() => setCargando(false), 400)
+    const controlador = new AbortController()
+    apiFetch('/api/convocatorias', { signal: controlador.signal })
+      .then((lista) => setPublicadas(Array.isArray(lista) ? lista : []))
+      .catch((error) => { if (!controlador.signal.aborted) setErrorCarga(error.message) })
+      .finally(() => { if (!controlador.signal.aborted) setCargando(false) })
+    return () => controlador.abort()
   }, [])
 
   const cambiarFiltro = (clave, valor) => {
@@ -184,7 +191,11 @@ function Catalogo({ usuario }) {
           </div>
         )}
 
-        {!cargando && resultados.length === 0 && (
+        {!cargando && errorCarga && (
+          <p className="catalogo-vacio" role="alert">{errorCarga}</p>
+        )}
+
+        {!cargando && !errorCarga && resultados.length === 0 && (
           <div className="catalogo-vacio">
             <span className="catalogo-vacio-icono">?</span>
             <h2>Ninguna convocatoria coincide con tus filtros</h2>

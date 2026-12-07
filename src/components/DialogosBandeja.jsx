@@ -40,7 +40,7 @@ export default function DialogosBandeja({ accion, convocatoria, ocupado, error, 
       <form onSubmit={guardar} ref={formularioRef} noValidate>
         <div className="hu5-modal-body">
           {accion.tipo === 'estado' && <p>Se actualizarán <strong>{accion.ids.length}</strong> postulaciones a <strong>{ESTADOS_POSTULACION[accion.estado]}</strong>. El cambio es local y no genera correos.</p>}
-          {accion.tipo === 'cerrar' && <p>Se marcará «{convocatoria.puesto}» como cerrada en esta bandeja. Esta simulación no modifica el catálogo público ni envía avisos.</p>}
+          {accion.tipo === 'cerrar' && <p>Se marcará «{convocatoria.puesto}» como cerrada y dejará de recibir postulaciones en el catálogo público.</p>}
           {accion.tipo === 'nota' && <>
             <p>Nota sobre <strong>{accion.postulante.nombre}</strong>. Solo se muestra en el panel de empresa.</p>
             <label htmlFor="bp-nota">Nota interna</label>

@@ -5,7 +5,8 @@ import ResumenBandeja from '../components/ResumenBandeja'
 import TablaPostulantes from '../components/TablaPostulantes'
 import DialogosBandeja from '../components/DialogosBandeja'
 import EstadoCargaPostulaciones from '../components/EstadoCargaPostulaciones'
-import { convocatoriasDeEmpresa, ESTADOS_BANDEJA, filtrosDesdeParametros, filtrarPostulantes, POR_PAGINA_BANDEJA } from '../utils/bandejaUtils'
+import { useConvocatorias } from '../context/convocatoriasContexto'
+import { ESTADOS_BANDEJA, filtrosDesdeParametros, filtrarPostulantes, POR_PAGINA_BANDEJA } from '../utils/bandejaUtils'
 import { formatearFecha } from '../utils/catalogoUtils'
 import '../styles/hu5.css'
 import '../styles/BandejaPostulantes.css'
@@ -83,7 +84,7 @@ function ContenidoBandeja({ empresaId, convocatoriaId, convocatorias }) {
         <div>
           <h1>{convocatoria.puesto}</h1>
           <p>Publicada el {formatearFecha(convocatoria.fechaPublicacion)} · cierre el {formatearFecha(convocatoria.fechaCierre)} · {convocatoria.vacantes} {convocatoria.vacantes === 1 ? 'vacante' : 'vacantes'} · {convocatoria.carreras.join(', ')}</p>
-          <p className="bp-simulacion">Demostración local · Los cambios se guardan en este navegador · {convocatoria.estado === 'cerrada' ? 'Convocatoria cerrada' : 'Convocatoria publicada'}</p>
+          <p className="bp-simulacion">{convocatoria.estado === 'cerrada' ? 'Convocatoria cerrada' : 'Convocatoria publicada'}</p>
         </div>
         <div className="bp-acciones">
           <button type="button" onClick={() => abrirAccion({ tipo: 'editar' })}>Editar convocatoria</button>
@@ -127,8 +128,10 @@ function ContenidoBandeja({ empresaId, convocatoriaId, convocatorias }) {
 
 export default function BandejaPostulantes({ usuario }) {
   const { convocatoriaId } = useParams()
-  const convocatorias = convocatoriasDeEmpresa(usuario.id)
+  const { lista, cargando } = useConvocatorias()
+  const convocatorias = lista.filter((item) => item.estado !== 'Borrador')
   const id = convocatoriaId || convocatorias[0]?.id
+  if (!id && cargando) return <div className="bp"><p role="status">Cargando convocatorias…</p></div>
   if (!id) return <div className="bp"><h1>Bandeja de postulantes</h1><p>No tienes convocatorias publicadas.</p><Link to="/empresa/convocatorias">Ver mis convocatorias</Link></div>
   return <ContenidoBandeja key={id} empresaId={usuario.id} convocatoriaId={id} convocatorias={convocatorias} />
 }

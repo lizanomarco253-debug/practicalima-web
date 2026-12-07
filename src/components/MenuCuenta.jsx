@@ -42,7 +42,7 @@ export default function MenuCuenta({ usuario, onCerrarSesion, panelEmpresa = fal
         <span className="header-cuenta-identidad">
           {panelEmpresa ? <>
             <span className="header-cuenta-nombre">{nombre}</span>
-            <small className="header-autenticado-rol">Empresa · Sesión de demostración</small>
+            <small className="header-autenticado-rol">Empresa</small>
           </> : <><small className="header-autenticado-rol">{esEmpresa ? 'Empresa' : 'Estudiante'}</small>{nombre}</>}
         </span>
         <span className="header-autenticado-flecha" aria-hidden="true">▾</span>

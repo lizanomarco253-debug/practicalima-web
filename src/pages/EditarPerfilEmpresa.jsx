@@ -8,6 +8,16 @@ import '../styles/EditarPerfilEmpresa.css';
 const distritos = ['San Isidro', 'Miraflores', 'Surco', 'San Borja', 'San Miguel', 'La Molina'];
 
 export default function EditarPerfilEmpresa() {
+    const { empresa, cargando, error, reintentar } = useEmpresa();
+    if (cargando || !empresa.id) {
+        return error
+            ? <p role='alert'>{error} <button type='button' onClick={reintentar}>Reintentar lectura</button></p>
+            : <p role='status'>Cargando perfil de la empresa…</p>;
+    }
+    return <FormularioPerfilEmpresa key={empresa.id} />;
+}
+
+function FormularioPerfilEmpresa() {
     const navigate = useNavigate();
     const { empresa, guardarEmpresa, error: errorCarga, reintentar } = useEmpresa();
     const [formulario, setFormulario] = useState(empresa);
@@ -20,11 +30,11 @@ export default function EditarPerfilEmpresa() {
         setGuardado(false);
     };
 
-    const guardar = () => {
+    const guardar = async () => {
         try {
             const mensaje = validarPerfilEmpresa(formulario);
             if (mensaje) throw new Error(mensaje);
-            guardarEmpresa(formulario);
+            await guardarEmpresa(formulario);
             setError('');
             setGuardado(true);
         } catch (error) {
@@ -39,7 +49,7 @@ export default function EditarPerfilEmpresa() {
         {error && <p role='alert'>{error}</p>}
         {guardado && (
             <div className='aviso-ep' role='status'>
-                <p>Tus datos se guardaron en esta demostración local.</p>
+                <p>Tus datos se guardaron correctamente.</p>
                 <button type='button' aria-label='Cerrar aviso' onClick={() => setGuardado(false)}>✕</button>
             </div>
         )}

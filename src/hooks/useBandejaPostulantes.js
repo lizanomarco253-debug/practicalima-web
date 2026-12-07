@@ -59,25 +59,25 @@ export default function useBandejaPostulantes(empresaId, convocatoriaId) {
   const cambiarEstados = (ids, estado) => ejecutar(
     (signal) => servicio.cambiarEstados(empresaId, convocatoriaId, ids, estado, signal),
     (anteriores) => ({ ...anteriores, postulantes: anteriores.postulantes.map((item) => ids.includes(item.id) ? { ...item, estado } : item) }),
-    'Estados actualizados en la simulación local.'
+    'Estados actualizados.'
   )
 
   const guardarNota = (id, texto) => ejecutar(
     (signal) => servicio.guardarNota(empresaId, convocatoriaId, id, texto, signal),
     (anteriores, nota) => ({ ...anteriores, postulantes: anteriores.postulantes.map((item) => item.id === id ? { ...item, nota } : item) }),
-    'Nota interna guardada localmente.'
+    'Nota interna guardada.'
   )
 
   const editarConvocatoria = (formulario) => ejecutar(
     (signal) => servicio.modificarConvocatoria(empresaId, convocatoriaId, formulario, signal),
     (anteriores, convocatoria) => ({ ...anteriores, convocatoria }),
-    'Convocatoria actualizada solo en la demostración de la bandeja.'
+    'Convocatoria actualizada.'
   )
 
   const cerrarConvocatoria = () => ejecutar(
     (signal) => servicio.cerrarConvocatoria(empresaId, convocatoriaId, signal),
     (anteriores, convocatoria) => ({ ...anteriores, convocatoria }),
-    'Convocatoria cerrada solo en la demostración de la bandeja.'
+    'Convocatoria cerrada.'
   )
 
   return {

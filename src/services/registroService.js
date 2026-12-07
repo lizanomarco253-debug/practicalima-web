@@ -1,38 +1,34 @@
+import { apiFetch } from '../api'
 import { validarRegistroEstudiante } from '../utils/validarRegistroEstudiante.js'
 import { validarRegistroEmpresa } from '../utils/validarRegistroEmpresa.js'
 
-// Simulación de la primera entrega: no persiste datos ni envía correos reales.
-async function simularEscritura(signal) {
-  signal?.throwIfAborted()
-  await new Promise((resolve, reject) => {
-    const cancelar = () => {
-      clearTimeout(temporizador)
-      reject(signal.reason)
-    }
-    const temporizador = setTimeout(() => {
-      signal?.removeEventListener('abort', cancelar)
-      resolve()
-    }, 900)
-    signal?.addEventListener('abort', cancelar, { once: true })
-  })
-  signal?.throwIfAborted()
-  if (globalThis.navigator?.onLine === false) throw new Error('Sin conexión')
-}
-
+// POST /api/auth/registro/estudiante
 export async function registrarEstudiante(datos, signal) {
   if (Object.keys(validarRegistroEstudiante(datos)).length) throw new Error('Datos de registro inválidos')
-  await simularEscritura(signal)
-  return { correo: datos.correo.trim().toLowerCase() }
+  const { nombres, apellidos, correo, clave, confirmacion, carrera, ciclo } = datos
+  const { usuario } = await apiFetch('/api/auth/registro/estudiante', {
+    method: 'POST',
+    body: { nombres, apellidos, correo, clave, confirmacion, carrera, ciclo },
+    signal,
+  })
+  return { correo: usuario?.correo || correo.trim().toLowerCase() }
 }
 
+// POST /api/auth/registro/empresa
 export async function registrarEmpresa(datos, signal) {
   if (Object.keys(validarRegistroEmpresa(datos)).length) throw new Error('Datos de registro inválidos')
-  await simularEscritura(signal)
-  return { razonSocial: datos.razonSocial.trim(), correo: datos.correo.trim().toLowerCase() }
+  const { razonSocial, nombreComercial, ruc, correo, clave, confirmacion, sector, tamano, telefono } = datos
+  const { usuario } = await apiFetch('/api/auth/registro/empresa', {
+    method: 'POST',
+    body: { razonSocial, nombreComercial, ruc, correo, clave, confirmacion, sector, tamano, telefono },
+    signal,
+  })
+  return { razonSocial: usuario?.razonSocial || razonSocial.trim(), correo: usuario?.correo || correo.trim().toLowerCase() }
 }
 
+// El envío de correos no forma parte del alcance: se confirma la solicitud al API.
 export async function reenviarVerificacion(correo, signal) {
   if (!correo) throw new Error('Falta el correo de verificación')
-  await simularEscritura(signal)
+  await apiFetch('/api/auth/recuperacion', { method: 'POST', body: { correo }, signal })
   return { correo }
 }

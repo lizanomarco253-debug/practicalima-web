@@ -9,12 +9,16 @@ export function PerfilProvider({ children }) {
 
   useEffect(() => {
     let activo = true
-    perfilService.obtenerPerfil().then((datos) => {
-      if (activo) {
-        setPerfil(datos)
-        setCargando(false)
-      }
-    })
+    perfilService.obtenerPerfil()
+      .then((datos) => {
+        if (activo) setPerfil(datos)
+      })
+      .catch((error) => {
+        if (activo) setNotificacion({ mensaje: error.message || 'No se pudo cargar tu perfil.', tipo: 'danger' })
+      })
+      .finally(() => {
+        if (activo) setCargando(false)
+      })
     return () => {
       activo = false
     }

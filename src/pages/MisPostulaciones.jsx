@@ -50,7 +50,6 @@ export default function MisPostulaciones() {
           {fechaUltimaActualizacion && ` · última actualización ${fechaUltimaActualizacion}`}
         </span>
       </header>
-      <p className="hu5-nota-simulacion">Demostración local: las postulaciones se guardan en este navegador. No se envían perfiles ni correos a las empresas.</p>
 
       {/* Barra de filtros por estado */}
       <div className="hu5-pills-bar" role="group" aria-label="Filtro por estado">
@@ -90,7 +89,7 @@ export default function MisPostulaciones() {
           }
           descripcion={
             filtroEstado === 'todas'
-              ? 'Explora las convocatorias de tu carrera. Aquí verás el estado de las postulaciones que registres en esta demostración.'
+              ? 'Explora las convocatorias de tu carrera. Aquí verás el estado de las postulaciones que registres.'
               : 'Puedes cambiar el filtro para ver tus otras postulaciones o revisar convocatorias en el catálogo.'
           }
           botonTexto={

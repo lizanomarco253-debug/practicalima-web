@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { apiFetch } from '../api'
 import { usePostulaciones } from '../context/usePostulaciones'
 import BadgesEstado from '../components/BadgesEstado'
 import EstadoCargaPostulaciones from '../components/EstadoCargaPostulaciones'
@@ -10,6 +12,15 @@ export default function ConfirmacionEnvio() {
   const [parametros] = useSearchParams()
   const { postulaciones, cargando, error, reintentar } = usePostulaciones()
   const datos = postulaciones.find((item) => item.id === parametros.get('id'))
+  const [convocatorias, setConvocatorias] = useState([])
+
+  useEffect(() => {
+    const controlador = new AbortController()
+    apiFetch('/api/convocatorias', { signal: controlador.signal })
+      .then((lista) => Array.isArray(lista) && setConvocatorias(lista))
+      .catch(() => {})
+    return () => controlador.abort()
+  }, [])
 
   if (cargando || error) return (
     <div className="hu5-pagina-contenedor">
@@ -21,7 +32,7 @@ export default function ConfirmacionEnvio() {
     <div className="hu5-pagina-contenedor">
       <EstadoVacio
         titulo="No hay una postulación para confirmar"
-        descripcion="Abre una convocatoria y completa la simulación de postulación. También puedes consultar tus registros existentes."
+        descripcion="Abre una convocatoria y completa tu postulación. También puedes consultar tus registros existentes."
         botonTexto="Ir a mis postulaciones"
         botonUrl="/postulaciones"
       />
@@ -29,16 +40,16 @@ export default function ConfirmacionEnvio() {
     </div>
   )
 
-  const recomendaciones = obtenerRecomendaciones(datos, postulaciones)
+  const recomendaciones = obtenerRecomendaciones(datos, postulaciones, convocatorias)
 
   return (
     <div className="hu5-pagina-contenedor">
       <div className="hu5-confirmacion-card">
         <div className="hu5-check-circle" aria-hidden="true">✓</div>
-        <h1 className="hu5-confirmacion-titulo">Postulación registrada · simulación</h1>
+        <h1 className="hu5-confirmacion-titulo">Postulación registrada</h1>
         <p className="hu5-confirmacion-desc" role="status">
-          Tu postulación para «{datos.puesto}» en <strong>{datos.empresa}</strong> está registrada en este navegador.
-          No se envió tu perfil a la empresa ni se generaron correos.
+          Tu postulación para «{datos.puesto}» en <strong>{datos.empresa}</strong> quedó registrada.
+          La empresa ya puede revisar tu perfil desde su bandeja de postulantes.
         </p>
         <div className="hu5-confirmacion-snippet">
           <div>

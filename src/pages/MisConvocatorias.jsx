@@ -2,7 +2,6 @@ import '../styles/MisConvocatorias.css';
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useConvocatorias } from '../context/convocatoriasContexto';
-import { buscarConvocatoriaPropia } from '../utils/bandejaUtils';
 
 
 const filtros = [
@@ -12,7 +11,7 @@ const filtros = [
   { valor: 'Borrador', texto: 'Borradores' },
 ];
 
-export default function MisConvocatorias({ usuario }) {
+export default function MisConvocatorias() {
     const { state } = useLocation();
     const [filtro, setFiltro] = useState('Todas');
     const [parametros, setParametros] = useSearchParams();
@@ -51,10 +50,10 @@ export default function MisConvocatorias({ usuario }) {
         setMenuAbierto(null);
     };
 
-    const confirmarCierre = () => {
+    const confirmarCierre = async () => {
         try {
-            cerrarConvocatoria(aCerrar.id);
-            setAviso('La convocatoria «' + aCerrar.puesto + '» se cerró en la demostración local.');
+            await cerrarConvocatoria(aCerrar.id);
+            setAviso('La convocatoria «' + aCerrar.puesto + '» se cerró correctamente.');
             setACerrar(null);
         } catch (error) {
             setErrorCierre(error.message);
@@ -165,7 +164,7 @@ export default function MisConvocatorias({ usuario }) {
                 </thead>
                 <tbody>
                     {filtradas.map((c) => {
-                        const compartida = buscarConvocatoriaPropia(c.puesto, usuario.id);
+                        const compartida = c.estado !== 'Borrador' ? c : null;
                         return (
                         <tr key={c.id}>
                             <td className='mc-puesto'>{c.puesto}</td>

@@ -1,4 +1,3 @@
-import { apiFetch } from '../api'
 import { normalizar } from './catalogoUtils'
 
 export const ESTADOS_BANDEJA = {
@@ -18,32 +17,6 @@ export function filtrosDesdeParametros(parametros) {
     ciclo: ['6', '7', '8', '9', '10'].includes(parametros.get('ciclo')) ? parametros.get('ciclo') : '',
     orden: ['antiguas', 'nombre'].includes(parametros.get('orden')) ? parametros.get('orden') : 'recientes',
   }
-}
-
-export function esGestionEmpresaValida(datos) {
-  const objeto = (valor) => valor && typeof valor === 'object' && !Array.isArray(valor)
-  if (!objeto(datos) || ['estados', 'notas', 'convocatorias'].some((campo) => !objeto(datos[campo]))) return false
-  const estadosValidos = Object.values(datos.estados).every((item) => objeto(item) &&
-    ['empresaId', 'convocatoriaId', 'texto', 'fecha'].every((campo) => typeof item[campo] === 'string') &&
-    ['en_revision', 'aceptada', 'descartada'].includes(item.estado) && Array.isArray(item.historial) &&
-    item.historial.every((paso) => objeto(paso) && ['estado', 'titulo', 'fecha', 'descripcion'].every((campo) => typeof paso[campo] === 'string')))
-  const notasValidas = Object.values(datos.notas).every((item) => objeto(item) &&
-    ['empresaId', 'convocatoriaId', 'texto'].every((campo) => typeof item[campo] === 'string') && item.texto.length <= 2000)
-  const convocatoriasValidas = Object.values(datos.convocatorias).every((item) => objeto(item) && typeof item.empresaId === 'string' &&
-    objeto(item.datos) && ['puesto', 'descripcion', 'fechaPublicacion', 'fechaCierre'].every((campo) => typeof item.datos[campo] === 'string') &&
-    Array.isArray(item.datos.carreras) && item.datos.carreras.every((carrera) => typeof carrera === 'string') &&
-    Number.isInteger(item.datos.vacantes) && item.datos.vacantes > 0 && ['publicada', 'cerrada'].includes(item.datos.estado))
-  return estadosValidos && notasValidas && convocatoriasValidas
-}
-
-const convocatorias = []
-
-export function convocatoriasDeEmpresa(empresaId) {
-  return convocatorias.filter((item) => item.empresaId === empresaId && item.estado !== 'borrador')
-}
-
-export function buscarConvocatoriaPropia(puesto, empresaId) {
-  return convocatoriasDeEmpresa(empresaId).find((item) => item.puesto === puesto)
 }
 
 export function filtrarPostulantes(lista, { texto, estado, ciclo, orden }) {

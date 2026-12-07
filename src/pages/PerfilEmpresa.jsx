@@ -21,7 +21,7 @@ export default function PerfilEmpresa() {
                 <h1>Perfil de la empresa</h1>
             </div>
             <div className='botones'>
-                <button className='bt1' onClick={() => navigate('/empresas/andes-peru')}>Ver ficha pública</button>
+                <button className='bt1' onClick={() => navigate('/empresas/' + empresa.id)}>Ver ficha pública</button>
                 <button className='bt2' onClick={() => navigate('/empresa/perfil/editar')}>Editar perfil</button>
             </div>
         </section>
@@ -100,11 +100,7 @@ export default function PerfilEmpresa() {
                     </div>
                     <div className='actividad'>
                         <span className='concepto'>Postulaciones recibidas</span>
-                        <p className='num'>86</p>
-                    </div>
-                    <div className='actividad'>
-                        <span className='concepto'>Calificación promedio</span>
-                        <p className='num'>4.3 / 5.0</p>
+                        <p className='num'>{lista.reduce((total, convocatoria) => total + convocatoria.postulantes, 0)}</p>
                     </div>
                 </section>
             </div>

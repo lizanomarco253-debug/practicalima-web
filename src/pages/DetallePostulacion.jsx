@@ -48,7 +48,6 @@ export default function DetallePostulacion() {
         <span className="activo">{postulacion.puesto}</span>
       </nav>
       <h1 className="hu5-page-title mb-3">{postulacion.puesto}</h1>
-      <p className="hu5-nota-simulacion">Demostración local. Esta información no representa un envío real a la empresa.</p>
 
       <div className="row g-4">
         {/* Columna Izquierda: Estados, Mensaje y Perfil enviado */}
@@ -94,7 +93,7 @@ export default function DetallePostulacion() {
               </> : 'Esta postulación semilla no incluye un resumen histórico del perfil.'}
             </div>
             <p className="hu5-help-note">
-              Las nuevas postulaciones conservan el resumen del perfil al momento de registrarlas localmente.
+              Las nuevas postulaciones conservan el resumen del perfil al momento de registrarlas.
             </p>
           </div>
         </div>
@@ -195,10 +194,10 @@ export default function DetallePostulacion() {
                 {postulacion.estado === 'retirada'
                   ? 'Esta postulación ya ha sido retirada.'
                   : postulacion.estado === 'aceptada'
-                  ? 'La postulación figura como aceptada en los datos de demostración.'
+                  ? 'La postulación figura como aceptada.'
                   : ['recibida', 'en_revision'].includes(postulacion.estado)
                   ? 'No puedes retirar esta postulación porque la convocatoria ya no está vigente o no está disponible.'
-                  : 'Este proceso de postulación ha finalizado en la demostración.'}
+                  : 'Este proceso de postulación ha finalizado.'}
               </span>
             </div>
           )}

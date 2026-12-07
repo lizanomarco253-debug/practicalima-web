@@ -1,7 +1,8 @@
 import jovenesOficina from '../assets/jovenes-oficina.avif'
+import { CARRERAS } from '../constants/catalogos'
 import '../styles/HeroPublico.css'
 
-function HeroPublico({ onSearch }) {
+function HeroPublico({ onSearch, estadisticas }) {
   function handleSubmit(event) {
     event.preventDefault()
 
@@ -37,18 +38,16 @@ function HeroPublico({ onSearch }) {
               <label htmlFor="hero-carrera">CARRERA</label>
               <select id="hero-carrera" name="carrera" defaultValue="">
                 <option value="">Todas las carreras</option>
-                <option value="Ing. de Sistemas">Ingeniería de Sistemas</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Ing. Industrial">Ingeniería Industrial</option>
+                {CARRERAS.map((carrera) => <option key={carrera} value={carrera}>{carrera}</option>)}
               </select>
             </div>
             <button type="submit">Buscar</button>
           </form>
 
           <ul className="hero-stats" aria-label="Datos de la plataforma">
-            <li>128 convocatorias vigentes</li>
-            <li>46 empresas publicando</li>
-            <li>10 carreras</li>
+            <li>{estadisticas.vigentes} convocatorias vigentes</li>
+            <li>{estadisticas.empresas} empresas publicando</li>
+            <li>{estadisticas.carreras} carreras</li>
           </ul>
         </div>
 

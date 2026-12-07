@@ -35,11 +35,11 @@ export default function RegistroEstudiante() {
         titulo: 'Cambios guardados',
         detalle: tipo === 'registro' ? 'Tu cuenta de estudiante se creó correctamente.' : 'Reenviamos el enlace de verificación. Es válido por 24 horas.',
       })
-    } catch {
+    } catch (error) {
       if (!controlador.signal.aborted) setNotificacion({
         tipo: 'error',
         titulo: 'No se pudo guardar',
-        detalle: 'Revisa tu conexión e inténtalo otra vez.',
+        detalle: error.status ? error.message : 'Revisa tu conexión e inténtalo otra vez.',
       })
     } finally {
       solicitud.current = null

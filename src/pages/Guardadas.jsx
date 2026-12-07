@@ -29,7 +29,7 @@ function Guardadas({ usuario }) {
 
   const lista = []
   guardadas.forEach((guardada) => {
-    const convocatoria = convocatorias.find((c) => c.id === guardada.convocatoriaId)
+    const convocatoria = guardada.convocatoria || convocatorias.find((c) => c.id === guardada.convocatoriaId)
     if (convocatoria) {
       lista.push({ ...convocatoria, fechaGuardado: guardada.fechaGuardado })
     }

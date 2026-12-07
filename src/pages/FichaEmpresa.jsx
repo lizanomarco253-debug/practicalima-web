@@ -5,7 +5,6 @@ import { useEffect } from 'react'
 import { apiFetch } from '../api'
 import TarjetaConvocatoria from '../components/TarjetaConvocatoria';
 import { estaVigente } from '../utils/catalogoUtils';
-import { useEmpresa } from '../context/empresaContexto';
 import { enlaceEmpresa } from '../utils/perfilEmpresa';
 
 export default function FichaEmpresa(){
@@ -14,15 +13,13 @@ export default function FichaEmpresa(){
     const [empresas, setEmpresas] = useState([]);
     const [convocatorias, setConvocatorias] = useState([]);
     const { id } = useParams();
-    const { empresa: perfilEmpresa } = useEmpresa();
 
     useEffect(() => {
         apiFetch('/api/empresas').then((d) => Array.isArray(d) && setEmpresas(d)).catch(() => {});
         apiFetch('/api/convocatorias').then((d) => Array.isArray(d) && setConvocatorias(d)).catch(() => {});
     }, []);
 
-    const original = empresas.find((item) => item.id === (id === 'andes-peru' ? 'e01' : id));
-    const empresa = original?.id === 'e01' ? { ...original, ...perfilEmpresa } : original;
+    const empresa = empresas.find((item) => item.id === (id === 'andes-peru' ? 'e01' : id));
 
     if (!empresa) {
         return (

@@ -69,7 +69,7 @@ export default function FormularioInicioSesion({ onIniciarSesion }) {
         return
       }
       try {
-        onIniciarSesion(resultado.cuentaId, recordar)
+        onIniciarSesion(resultado, recordar)
       } catch {
         setEstado('persistencia')
         return
@@ -132,7 +132,7 @@ export default function FormularioInicioSesion({ onIniciarSesion }) {
         </div>
 
         {estado === 'error' && <p className="inicio-sesion-error" role="alert">No pudimos validar tus datos. Inténtalo nuevamente.</p>}
-        {estado === 'persistencia' && <p className="inicio-sesion-error" role="alert">No pudimos guardar la sesión de demostración. Revisa si el navegador permite almacenar datos para este sitio e inténtalo nuevamente.</p>}
+        {estado === 'persistencia' && <p className="inicio-sesion-error" role="alert">No pudimos guardar la sesión. Revisa si el navegador permite almacenar datos para este sitio e inténtalo nuevamente.</p>}
         <button type="submit" className="inicio-sesion-ingresar">
           {cargando && <span className="inicio-sesion-spinner" aria-hidden="true" />}
           {cargando ? 'Ingresando...' : 'Ingresar'}

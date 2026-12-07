@@ -61,7 +61,7 @@ export default function FormularioCambioContrasena({ correo, onCancelar }) {
       }
       setDatos(DATOS_VACIOS)
       setRevisados({})
-      setNotificacion({ tipo: 'exito', titulo: 'Cambio completado · simulación', detalle: 'No se modificaron credenciales ni se cerraron sesiones reales. La cuenta de prueba conserva su contraseña original.' })
+      setNotificacion({ tipo: 'exito', titulo: 'Contraseña actualizada', detalle: 'Usa tu nueva contraseña la próxima vez que inicies sesión.' })
     } catch {
       if (!controlador.signal.aborted) {
         setNotificacion({ tipo: 'error', titulo: 'No se pudo guardar', detalle: 'Revisa tu conexión e inténtalo nuevamente. Conservamos los datos del formulario.' })
